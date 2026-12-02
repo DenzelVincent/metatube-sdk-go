@@ -39,8 +39,8 @@ type Config struct {
 
 func (cfg *Config) applyDefaults() {
 	if cfg.DSN == "" {
-		// use sqlite DB memory mode by default.
-		cfg.DSN = "file::memory:?cache=shared"
+		// 默认落盘到 /data：容器重建后演员/影片元数据仍在。
+		cfg.DSN = "file:/data/metatube.db?cache=shared"
 	}
 
 	if cfg.MaxIdleConns <= 0 {

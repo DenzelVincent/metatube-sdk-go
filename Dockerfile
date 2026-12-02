@@ -15,6 +15,9 @@ FROM alpine:latest
 
 RUN apk add --no-cache --no-progress ca-certificates tzdata
 
+# 默认 SQLite 文件库落在 /data，由 Compose 卷持久化。
+RUN mkdir -p /data
+
 COPY --from=builder /src/build/metatube-server /metatube-server
 
 ENV GIN_MODE=release
