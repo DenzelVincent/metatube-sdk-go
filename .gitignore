@@ -26,3 +26,9 @@ go.work.sum
 
 # Build files
 build/
+
+# IDE
+.idea/
+
+# 临时目录
+/tmp/
