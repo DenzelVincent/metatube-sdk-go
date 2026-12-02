@@ -1,21 +1,9 @@
 name: Release
 
 on:
-  workflow_dispatch:
-    inputs:
-      bump:
-        description: "Version bump"
-        required: true
-        default: patch
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
-      commit:
-        description: "Commit SHA"
-        required: false
-        type: string
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: read
@@ -39,24 +27,24 @@ jobs:
       - name: Install semver
         run: npm install --no-save semver
 
-      - name: Generate version
+      - name: Validate version
         id: version
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             const semver = require('semver');
-            const { bump, commit } = context.payload.inputs;
             const git = async (...args) => (await exec.getExecOutput('git', args, { silent: true })).stdout.trim();
             const isAncestor = async (a, b) =>
               (await exec.exec('git', ['merge-base', '--is-ancestor', a, b], { ignoreReturnCode: true, silent: true }))
               === 0;
 
-            const ref = commit?.trim() || 'origin/main';
-            const sha = await git('rev-parse', '--verify', '--quiet', '--end-of-options', `${ref}^{commit}`)
-              .catch(() => '');
-            if (!sha) {
-              return core.setFailed(`Unknown commit: ${ref}`);
+            const tag = context.ref.replace(/^refs\/tags\//, '');
+            const sha = context.sha;
+            if (!/^v\d+\.\d+\.\d+$/.test(tag)) {
+              return core.setFailed(`Invalid version tag: ${tag}`);
             }
+
+            // tag 必须落在 main 上，避免把旁支构建发布成正式版本。
             if (!(await isAncestor(sha, 'origin/main'))) {
               return core.setFailed(`${sha} is not on main`);
             }
@@ -65,25 +53,16 @@ jobs:
             if (!latest) {
               return core.setFailed('No vX.Y.Z tag found');
             }
-            if (!(await isAncestor(latest, sha))) {
-              return core.setFailed(`${sha} is older than ${latest}`);
-            }
-            const log = await git('log', '--reverse', '--format=%s', `${latest}..${sha}`);
-            if (!log) {
-              return core.setFailed(`${sha} has no new commits after ${latest}`);
+            if (!semver.gt(tag, latest)) {
+              return core.setFailed(`Version ${tag} must be later than the latest ${latest}`);
             }
 
-            const tag = `v${semver.inc(latest, bump)}`;
             core.setOutput('tag', tag);
             core.setOutput('sha', sha);
-            await core.summary
-              .addTable([
-                ['Version', `${latest} → ${tag}`],
-                ['Commit', sha],
-              ])
-              .addHeading('Changes', 3)
-              .addList(log.split('\n'))
-              .write();
+            await core.summary.addTable([
+              ['Version', `${latest} → ${tag}`],
+              ['Commit', sha],
+            ]).write();
 
   release:
     needs: version
@@ -114,7 +93,7 @@ jobs:
         id: notes
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
-          args: --unreleased --tag ${{ env.TAG }}
+          args: --latest
         env:
           GITHUB_REPO: ${{ github.repository }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -125,6 +104,7 @@ jobs:
           body_path: ${{ steps.notes.outputs.changelog }}
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ env.SHA }}
+          fail_on_unmatched_files: true
           files: build/*
 
   docker:
