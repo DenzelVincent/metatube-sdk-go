@@ -17,7 +17,7 @@ MetaTube 服务端（Go SDK + HTTP API），基于
 ## 与上游的差异
 
 - 数据库默认值：未指定 `-dsn` 时用 `/data/metatube.db`（SQLite，`cache=shared`），容器重建后数据仍在；镜像预建 `/data`，`deploy/compose.yaml` 用具名卷。
-- 发布改由 tag `v*` 触发：构建多平台二进制并推送 GHCR 镜像 `ghcr.io/denzelvincent/metatube-server`，`latest` 跟随最新发布。
+- 发布改由 tag `v*` 触发：校验版本后推送 GHCR 镜像 `ghcr.io/denzelvincent/metatube-server`，`latest` 跟随最新发布；不再创建 GitHub Release 或上传多平台二进制。
 - 不含上游 branch 推送即发布 `dev` 镜像的流程。
 
 ## 平台与数据库
