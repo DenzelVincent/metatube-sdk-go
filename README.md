@@ -62,11 +62,11 @@ go build ./cmd/server
 | [gin-gonic/gin](https://github.com/gin-gonic/gin)               | Gin is a HTTP web framework written in Go                                                            |
 | [gorm.io/gorm](https://gorm.io/)                                | The fantastic ORM library for Golang                                                                 |
 | [esimov/pigo](https://github.com/esimov/pigo)                   | Fast face detection, pupil/eyes localization and facial landmark points detection library in pure Go |
-| [robertkrimen/otto](https://github.com/robertkrimen/otto)       | A JavaScript interpreter in Go (golang)                                                              |
+| [grafana/sobek](https://github.com/grafana/sobek)               | EcmaScript/JavaScript engine in pure Go                                                              |
 | [modernc.org/sqlite](https://gitlab.com/cznic/sqlite)           | Package sqlite is a CGo-free port of SQLite/SQLite3                                                  |
 | [corona10/goimagehash](https://github.com/corona10/goimagehash) | Go Perceptual image hashing package                                                                  |
 | [antchfx/htmlquery](https://github.com/antchfx/htmlquery)       | htmlquery is golang XPath package for HTML query                                                     |
-| [gen2brain/jpegli](https://github.com/gen2brain/jpegli)         | Go encoder/decoder for JPEG based on jpegli                                                          |
+| [gen2brain/jpegn](https://github.com/gen2brain/jpegn)           | JPEG decoder and encoder in pure Go with SIMD optimizations                                          |
 
 ## 许可
 
