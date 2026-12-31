@@ -101,3 +101,16 @@ Comments are there to make the code easier to understand, so keep them short and
   - `## Summary`: start with the related issue or PR, if any. Use `Fixes #N` (for a bug) or `Closes #N` only when the PR fully resolves the issue, since GitHub closes it on merge; otherwise use `Related to #N` or `Follows #N`. Then say briefly what the PR does and why (motivation, trade-offs). Give examples only when the case is too complex without one.
   - `## Key Changes`: bullets listing the main changes. Omit it when the Summary already covers them.
   - `## Testing`: bullets listing the tests that ran, e.g., `go test ./provider/kin8/...`. Omit it when no tests ran.
+
+## 项目记忆（本 fork 要点，2026-12-31 核对）
+
+> 来源：仓库 README + Qoder 项目记忆（jellyfin-plugin-metatube 中与 SDK 相关条目）。本项目在 Qoder 中没有独立记忆目录，以本仓库 README/代码为准。
+
+- **上游关系**：本仓库是 `metatube-community/metatube-sdk-go` 的 fork（`origin=DenzelVincent/metatube-sdk-go`，`upstream=metatube-community`；2026-12-02 已重建为社区基线；旧 `legacy/main-2026-12-02` 仅作历史）。旧记忆里"上游 parent 是 Ming0feng"已过时，仅适用重建前。
+- **相对上游差异（README）**：
+  - 未指定 `-dsn` 时默认数据库 `/data/metatube.db`（SQLite，`cache=shared`），容器重建后数据保留；镜像预建 `/data`；`deploy/compose.yaml` 用具名卷；
+  - 发布改由 tag `v*` 触发：校验版本后推送 GHCR 镜像 `ghcr.io/denzelvincent/metatube-server`，`latest` 跟随最新发布；**不再创建 GitHub Release 或上传多平台二进制**；不保留上游 branch 推送即发 `dev` 镜像的流程。
+- **构建/运行**：需要 Go 1.27+；`make releases`（全平台二进制到 `build/`）、`make server`、`go build ./cmd/server`；常用参数 `-bind`、`-port`（默认 8080）、`-dsn`、`-db-auto-migrate`；访问令牌用环境变量 `TOKEN`。
+- **平台**：Linux/Darwin/Windows/BSD；数据库 SQLite（默认）/PostgreSQL；图片处理/翻译/30+ 数据源与上游一致；部署说明沿用社区 Wiki。
+- **当前状态**：2026-12-26 最新 tag `v1.11.0`；当前 `main` 含同步上游提交（如 `ec8e619 同步上游 main 更新 b6be088..662bd9f`）；日常改动用中文/或沿用上游提交风格，注意 PR/commit 规范以上方规则为准。与 `D:\WorkSpace\jellyfin-plugin-metatube`（插件）配套；NAS 现运行镜像与发版状态见插件项目记忆。
+- **验证**（插件侧记忆）：本项目在 WSL Ubuntu 用 `~/.go-sdk` 编译验证；本机 golangci-lint 可在 tag 前自检；`make lint` 以 Makefile 为准。
